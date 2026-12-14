@@ -42,6 +42,8 @@
 
 .featured_image_wrapper {
   aspect-ratio: 4/3;
+  text-decoration: none;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   border: 1px solid var(--color-border-subtle);
   position: relative;
@@ -158,4 +160,133 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* ── Headroom chart (featured visual) ─────────────────────────────── */
+
+.chart {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  background:
+    radial-gradient(circle at 85% 10%, rgba(37, 99, 235, 0.08), transparent 45%),
+    var(--color-white);
+}
+
+.chart__title {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.chart__rows {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.chart__row {
+  display: grid;
+  grid-template-columns: 92px 1fr 40px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+}
+
+.chart__label {
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chart__track {
+  position: relative;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+}
+
+.chart__bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transition: width var(--duration-slow) var(--ease-out);
+}
+
+.chart__bar--sat { background: #dc2626; }
+
+.chart__human {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-text-primary);
+}
+
+.chart__value {
+  font-family: var(--font-mono);
+  text-align: right;
+  color: var(--color-text-primary);
+}
+
+.chart__legend {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--text-2xs);
+  color: var(--color-text-quaternary);
+}
+
+.chart__legend span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.chart__legend i { display: inline-block; width: 10px; height: 6px; border-radius: 2px; }
+.legend--sat   { background: #dc2626; }
+.legend--open  { background: var(--color-accent); }
+.legend--human { width: 2px !important; height: 10px !important; background: var(--color-text-primary); }
+
+/* ── Tools row ─────────────────────────────────────────────────────── */
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-20);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.tool_card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: border-color var(--duration-fast) var(--ease-default), box-shadow var(--duration-fast) var(--ease-default);
+}
+
+.tool_card:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-sm); }
+
+.tool_card__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  color: var(--color-text-primary);
+}
+
+.tool_card__desc {
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
 }

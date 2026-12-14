@@ -15,6 +15,7 @@ import {
 import { ScoreBarChart } from '@/components/charts/ScoreBarChart';
 import { TimelineChart } from '@/components/charts/TimelineChart';
 import { DatasetExplorer } from '@/components/ui/DatasetExplorer';
+import { HeadroomGauge, RunItYourself, Citation, CompareCta, OnThisPage } from '@/components/benchmark/BenchmarkExtras';
 import styles from './page.module.css';
 import {
   CategoryBadge,
@@ -70,11 +71,28 @@ export default async function BenchmarkDetailPage({
   const benchmark = getBenchmarkBySlug(slug);
   if (!benchmark) notFound();
 
-  const topScores = [...benchmark.scores].sort((a, b) => b.score - a.score).slice(0, 8);
-  const maxScore = topScores[0]?.score ?? 100;
+  // Rank by normalizedScore so lower-is-better metrics (e.g. toxicity) order correctly
+  const topScores = [...benchmark.scores].sort((a, b) => b.normalizedScore - a.normalizedScore).slice(0, 8);
+  const maxScore = Math.max(...topScores.map((s) => s.score), 1);
 
   const isSaturated = benchmark.saturationStatus === 'saturated';
   const isHighContamination = benchmark.contaminationRisk === 'high';
+
+  const toc = [
+    { id: 'overview-heading', label: 'Overview', show: true },
+    { id: 'timeline-heading', label: 'Performance timeline', show: topScores.length > 0 },
+    { id: 'scores-heading', label: 'Model performance', show: topScores.length > 0 },
+    { id: 'frontier-heading', label: 'Where the frontier stands', show: benchmark.scores.length > 0 },
+    { id: 'methodology-heading', label: 'Methodology', show: true },
+    { id: 'run-heading', label: 'Run it yourself', show: true },
+    { id: 'limitations-heading', label: 'Known limitations', show: benchmark.limitations.length > 0 },
+    { id: 'criticisms-heading', label: 'Criticisms', show: (benchmark.criticisms?.length ?? 0) > 0 },
+    { id: 'usecases-heading', label: 'Use cases', show: true },
+    { id: 'examples-heading', label: 'Examples', show: (benchmark.exampleQuestions?.length ?? 0) > 0 },
+    { id: 'related-heading', label: 'Related benchmarks', show: (benchmark.relations?.length ?? 0) > 0 },
+    { id: 'cite-heading', label: 'Cite', show: Boolean(benchmark.paper) },
+    { id: 'links-heading', label: 'External resources', show: true },
+  ].filter((t) => t.show);
 
   return (
     <div className={styles.page}>
@@ -326,6 +344,19 @@ export default async function BenchmarkDetailPage({
               </section>
             )}
 
+            {/* ── Frontier / headroom ───────────────────────────────── */}
+            {benchmark.scores.length > 0 && (
+              <section className={styles.detail_section} aria-labelledby="frontier-heading">
+                <h2 id="frontier-heading" className={styles.section_title}>
+                  Where the frontier stands
+                </h2>
+                <HeadroomGauge benchmark={benchmark} />
+                <div style={{ marginTop: 'var(--space-4)' }}>
+                  <CompareCta benchmark={benchmark} />
+                </div>
+              </section>
+            )}
+
             {/* ── Methodology ───────────────────────────────────────── */}
             <section
               className={styles.detail_section}
@@ -346,6 +377,14 @@ export default async function BenchmarkDetailPage({
             </section>
 
             {/* ── Limitations ───────────────────────────────────────── */}
+            {/* ── Run it yourself ──────────────────────────────────── */}
+            <section className={styles.detail_section} aria-labelledby="run-heading">
+              <h2 id="run-heading" className={styles.section_title}>
+                Run it yourself
+              </h2>
+              <RunItYourself benchmark={benchmark} />
+            </section>
+
             {benchmark.limitations.length > 0 && (
               <section
                 className={styles.detail_section}
@@ -478,6 +517,16 @@ export default async function BenchmarkDetailPage({
               </section>
             )}
 
+            {/* ── Citation ─────────────────────────────────────────── */}
+            {benchmark.paper && (
+              <section className={styles.detail_section} aria-labelledby="cite-heading">
+                <h2 id="cite-heading" className={styles.section_title}>
+                  Cite this benchmark
+                </h2>
+                <Citation benchmark={benchmark} />
+              </section>
+            )}
+
             {/* ── External links ────────────────────────────────────── */}
             <section
               className={styles.detail_section}
@@ -560,6 +609,7 @@ export default async function BenchmarkDetailPage({
               SIDEBAR — IDENTITY + METRIC panels (BenchWiki-style)
           ═══════════════════════════════════════════════════════════ */}
           <aside className={styles.sidebar} aria-label="Benchmark metadata">
+            <OnThisPage items={toc} />
 
             {/* IDENTITY panel */}
             <div className={styles.sidebar_panel}>

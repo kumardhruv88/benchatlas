@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import Link from 'next/link';
-import { X, GitCompare, ChevronRight } from 'lucide-react';
+import { X, GitCompare, ChevronRight, Sparkles } from 'lucide-react';
+import { getCapabilityBoards } from '@/lib/api/leaderboard';
 import { ModelRadarChart } from '@/components/charts/ModelRadarChart';
 import styles from './page.module.css';
 import { CategoryBadge } from '@/components/ui/Badge';
@@ -45,6 +46,37 @@ export default function ComparePage() {
   const removeModel = useCallback((model: string) => {
     setSelectedModels((m) => m.filter((x) => x !== model));
   }, []);
+
+  // Deep links: /compare?models=GPT-4o,Claude%203.5%20Sonnet (used by Leaderboards)
+  useEffect(() => {
+    const raw = new URLSearchParams(window.location.search).get('models');
+    if (!raw) return;
+    const wanted = raw.split(',').map((m) => m.trim()).filter((m) => allModels.includes(m));
+    if (wanted.length) setSelectedModels(Array.from(new Set(wanted)).slice(0, 6));
+  }, [allModels]);
+
+  // Keep the URL shareable as the selection changes
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (selectedModels.length) url.searchParams.set('models', selectedModels.join(','));
+    else url.searchParams.delete('models');
+    window.history.replaceState(null, '', url.toString());
+  }, [selectedModels]);
+
+  // Suggested matchups built from the capability leaderboards
+  const presets = useMemo(() => {
+    const { overall, boards } = getCapabilityBoards();
+    const top = (n: number, list = overall.entries) => list.slice(0, n).map((e) => e.model);
+    const byId = (id: string) => boards.find((b) => b.id === id)?.entries ?? [];
+    return [
+      { label: 'Overall top 3', models: top(3) },
+      { label: 'Best at coding', models: top(3, byId('coding')) },
+      { label: 'Best at math', models: top(3, byId('math')) },
+      { label: 'Open vs closed', models: ['Llama 3.1 405B', 'DeepSeek-R1', 'GPT-4o', 'Claude 3.5 Sonnet'] },
+    ]
+      .map((p) => ({ ...p, models: p.models.filter((m) => allModels.includes(m)) }))
+      .filter((p) => p.models.length >= 2);
+  }, [allModels]);
 
   // All distinct categories
   const categories = useMemo(
@@ -206,8 +238,21 @@ export default function ComparePage() {
             </div>
             <p className={styles.empty_state__title}>No models selected</p>
             <p className={styles.empty_state__desc}>
-              Add models using the selector above to compare their benchmark scores side by side.
+              Add models using the selector above, or start from a suggested matchup:
             </p>
+            <div className={styles.presets}>
+              {presets.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  className={styles.preset}
+                  onClick={() => setSelectedModels(p.models.slice(0, 6))}
+                >
+                  <span className={styles.preset__label}><Sparkles size={12} aria-hidden="true" /> {p.label}</span>
+                  <span className={styles.preset__models}>{p.models.join(' · ')}</span>
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           <>

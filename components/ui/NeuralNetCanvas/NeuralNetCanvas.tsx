@@ -36,11 +36,19 @@ const COLORS = [
   '#dc2626', '#0284c7', '#6d28d9',
 ];
 
+// Horizontal anchor of the network. On wide screens the hero copy occupies the
+// left ~45% of the section, so the graph is centred in the right-hand column.
+function centerX(w: number) {
+  if (w >= 1024) return w * 0.74;
+  if (w >= 768) return w * 0.7;
+  return w / 2;
+}
+
 function project(x: number, y: number, z: number, w: number, h: number) {
   const fov = 500;
   const scale = fov / (fov + z);
   return {
-    sx: x * scale + w / 2,
+    sx: x * scale + centerX(w),
     sy: y * scale + h / 2,
     scale,
   };
@@ -140,9 +148,11 @@ export function NeuralNetCanvas() {
 
     function resize() {
       if (!canvas) return;
-      canvas.width = canvas.offsetWidth * window.devicePixelRatio;
-      canvas.height = canvas.offsetHeight * window.devicePixelRatio;
-      ctx!.scale(window.devicePixelRatio, window.devicePixelRatio);
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = canvas.offsetWidth * dpr;
+      canvas.height = canvas.offsetHeight * dpr;
+      // setTransform (not scale) so repeated resizes don't compound the scale
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     window.addEventListener('resize', resize);
@@ -153,7 +163,7 @@ export function NeuralNetCanvas() {
       if (!canvas || !ctx) return;
       const W = canvas.offsetWidth;
       const H = canvas.offsetHeight;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(0, 0, W, H);
 
       t += 0.008;
       angleRef.current += 0.003;

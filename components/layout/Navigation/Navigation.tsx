@@ -9,7 +9,10 @@ import {
   GitCompare,
   FlaskConical,
   Clock,
+  Newspaper,
   Search,
+  Swords,
+  Trophy,
   Menu,
   X,
   Zap,
@@ -20,14 +23,19 @@ interface NavItem {
   label: string;
   href: string;
   icon: React.ElementType;
+  live?: boolean;
+  mobileOnly?: boolean;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Benchmarks', href: '/benchmarks', icon: BarChart2 },
-  { label: 'Compare',    href: '/compare',    icon: GitCompare },
-  { label: 'Research',   href: '/research',   icon: FlaskConical },
-  { label: 'Timeline',   href: '/timeline',   icon: Clock },
-  { label: 'About',      href: '/about',      icon: BookOpen },
+  { label: 'Benchmarks',   href: '/benchmarks',   icon: BarChart2 },
+  { label: 'Leaderboards', href: '/leaderboards', icon: Trophy },
+  { label: 'Arena',        href: '/arena',        icon: Swords },
+  { label: 'Compare',      href: '/compare',      icon: GitCompare },
+  { label: 'News',         href: '/news',         icon: Newspaper, live: true },
+  { label: 'Research',     href: '/research',     icon: FlaskConical },
+  { label: 'Timeline',     href: '/timeline',     icon: Clock },
+  { label: 'About',        href: '/about',        icon: BookOpen, mobileOnly: true },
 ];
 
 export function Navigation() {
@@ -71,7 +79,7 @@ export function Navigation() {
 
           {/* Desktop Links */}
           <div className={styles.nav__links} role="list">
-            {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
+            {NAV_ITEMS.filter((i) => !i.mobileOnly).map(({ label, href, icon: Icon, live }) => {
               const isActive = pathname === href || pathname.startsWith(`${href}/`);
               return (
                 <Link
@@ -88,6 +96,7 @@ export function Navigation() {
                 >
                   <Icon size={14} aria-hidden="true" />
                   {label}
+                  {live && <span className={styles.nav__live} aria-label="live" />}
                 </Link>
               );
             })}
@@ -132,7 +141,7 @@ export function Navigation() {
         role="dialog"
         aria-label="Mobile navigation menu"
       >
-        {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
+        {NAV_ITEMS.map(({ label, href, icon: Icon, live }) => {
           const isActive = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link
@@ -148,6 +157,7 @@ export function Navigation() {
             >
               <Icon size={18} aria-hidden="true" />
               {label}
+              {live && <span className={styles.nav__live} aria-label="live" />}
             </Link>
           );
         })}

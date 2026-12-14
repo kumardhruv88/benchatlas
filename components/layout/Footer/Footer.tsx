@@ -4,22 +4,22 @@ import styles from './Footer.module.css';
 
 const PLATFORM_LINKS = [
   { label: 'All Benchmarks', href: '/benchmarks' },
-  { label: 'Model Directory', href: '/models' },
   { label: 'Leaderboards', href: '/leaderboards' },
+  { label: 'Arena', href: '/arena' },
   { label: 'Compare Models', href: '/compare' },
 ];
 
 const REFERENCE_LINKS = [
-  { label: 'Metrics Glossary', href: '/metrics' },
-  { label: 'Evaluation Methods', href: '/evaluation-methods' },
+  { label: 'AI Daily News', href: '/news' },
   { label: 'Research Insights', href: '/research' },
+  { label: 'Contamination Matrix', href: '/research/contamination' },
   { label: 'Timeline', href: '/timeline' },
 ];
 
 const META_LINKS = [
   { label: 'About', href: '/about' },
   { label: 'API Docs', href: '/api-docs' },
-  { label: 'GitHub', href: 'https://github.com/benchtlas' },
+  { label: 'GitHub', href: 'https://github.com/kumardhruv88/benchatlas' },
 ];
 
 export function Footer() {
