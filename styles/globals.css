@@ -184,3 +184,8 @@ hr {
     padding-right: var(--space-4);
   }
 }
+
+/* Anchor targets clear the sticky navigation */
+[id] {
+  scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+}

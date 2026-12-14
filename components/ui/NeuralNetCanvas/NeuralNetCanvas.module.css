@@ -17,8 +17,15 @@
   background: linear-gradient(
     to right,
     var(--color-paper) 0%,
-    var(--color-paper) 45%,
-    transparent 70%
+    var(--color-paper) 38%,
+    transparent 55%
   );
   pointer-events: none;
+}
+
+/* On small screens the copy spans the full width: fade the graph back
+   so it reads as a texture instead of competing with the headline. */
+@media (max-width: 767px) {
+  .wrapper { opacity: 0.35; }
+  .overlay { background: none; }
 }

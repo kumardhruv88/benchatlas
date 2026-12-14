@@ -5,7 +5,10 @@ import {
   BarChart2, BookOpen, ArrowRight, Cpu,
   GitCompare, ShieldCheck,
   Globe, Code, Brain, Calculator, Eye,
+  Trophy, Swords, Newspaper,
 } from 'lucide-react';
+import { getNewsFeed } from '@/lib/news/fetch';
+import { NEWS_CATEGORY_LABELS, type NewsCategory } from '@/lib/news/sources';
 import styles from './page.module.css';
 import { CategoryBadge, SaturationBadge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -48,7 +51,13 @@ const VISUAL_SCORES = [
   { model: 'Mistral Large 2',   score: 81.2 },
 ];
 
-export default function HomePage() {
+// The "Today in AI" strip is refreshed in the background every 30 minutes (ISR).
+export const revalidate = 1800;
+
+const NEWS_COLUMNS: NewsCategory[] = ['lab', 'research', 'media'];
+
+export default async function HomePage() {
+  const news       = await getNewsFeed();
   const featured   = getFeaturedBenchmarks();
   const stats      = getBenchmarkStats();
   const categories = getDistinctCategories();
@@ -105,6 +114,65 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── Explore features ───────────────────────────────────── */}
+      <section className={styles.section} aria-label="Explore BenchAtlas">
+        <div className="container">
+          <div className={styles.features}>
+            <Link href="/leaderboards" className={styles.feature}>
+              <Trophy size={18} aria-hidden="true" />
+              <span className={styles.feature__title}>Leaderboards</span>
+              <span className={styles.feature__desc}>Which model is best at reasoning, math, coding, agents and safety.</span>
+            </Link>
+            <Link href="/arena" className={styles.feature}>
+              <Swords size={18} aria-hidden="true" />
+              <span className={styles.feature__title}>Arena</span>
+              <span className={styles.feature__desc}>Blind head-to-head battles on your own prompts. Vote, then reveal.</span>
+            </Link>
+            <Link href="/news" className={styles.feature}>
+              <Newspaper size={18} aria-hidden="true" />
+              <span className={styles.feature__title}>AI Daily <span className={styles.live}>live</span></span>
+              <span className={styles.feature__desc}>News from frontier labs, new papers, the press and researchers, every 30 minutes.</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Today in AI ─────────────────────────────────────────── */}
+      {news.items.length > 0 && (
+        <section className={`${styles.section} ${styles['section--shaded']}`} aria-labelledby="news-heading">
+          <div className="container">
+            <div className={styles.section__header}>
+              <div>
+                <p className={styles.section__label}>Updated every 30 minutes</p>
+                <h2 id="news-heading" className={styles.section__heading}>Today in AI</h2>
+              </div>
+              <Link href="/news" className={styles.section__link}>
+                All {news.items.length} stories <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className={styles.news_grid}>
+              {NEWS_COLUMNS.map((cat) => {
+                const items = news.items.filter((i) => i.category === cat).slice(0, 4);
+                if (items.length === 0) return null;
+                return (
+                  <div key={cat} className={styles.news_col}>
+                    <p className={styles.news_col__title}>{NEWS_CATEGORY_LABELS[cat]}</p>
+                    <ul>
+                      {items.map((i) => (
+                        <li key={i.id}>
+                          <a href={i.url} target="_blank" rel="noopener noreferrer">{i.title}</a>
+                          <span>{i.sourceName} · {i.publishedAt.slice(0, 10)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ── Categories ─────────────────────────────────────────── */}
       <section className={styles.section} aria-labelledby="categories-heading">
