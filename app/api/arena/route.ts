@@ -1,6 +1,6 @@
-import { InferenceClient } from '@huggingface/inference';
 import { NextResponse } from 'next/server';
 import { ARENA_MAX_PROMPT_CHARS, ARENA_MODEL_IDS } from '@/lib/arena/models';
+import { groqChat, GroqError, hasGroqKey } from '@/lib/groq';
 
 export const maxDuration = 60;
 
@@ -20,10 +20,9 @@ function limited(ip: string) {
 }
 
 export async function POST(req: Request) {
-  const apiKey = process.env.HUGGINGFACE_API_KEY;
-  if (!apiKey) {
+  if (!hasGroqKey()) {
     return NextResponse.json(
-      { error: 'Arena is not configured: add HUGGINGFACE_API_KEY to the environment.' },
+      { error: 'Arena is not configured: add GROQ_API_KEY to the environment.' },
       { status: 503 }
     );
   }
@@ -50,22 +49,21 @@ export async function POST(req: Request) {
 
   const started = Date.now();
   try {
-    const client = new InferenceClient(apiKey);
-    const res = await client.chatCompletion({
+    const res = await groqChat({
       model,
       messages: [{ role: 'user', content: prompt }],
-      max_tokens: 800,
+      maxTokens: 1024,
       temperature: 0.7,
     });
-    const reply = res.choices[0]?.message?.content?.trim();
     return NextResponse.json({
-      reply: reply || '(empty response)',
+      reply: res.content || '(empty response)',
       latencyMs: Date.now() - started,
-      outputTokens: res.usage?.completion_tokens,
+      outputTokens: res.outputTokens,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Inference failed';
     console.error('Arena inference error:', model, message);
-    return NextResponse.json({ error: `This model is unavailable right now (${message.slice(0, 160)})` }, { status: 502 });
+    const status = err instanceof GroqError && err.status === 429 ? 429 : 502;
+    return NextResponse.json({ error: `This model is unavailable right now (${message.slice(0, 160)})` }, { status });
   }
 }
